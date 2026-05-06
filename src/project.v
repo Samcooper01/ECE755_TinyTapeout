@@ -16,9 +16,9 @@ module tt_um_example (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // Instantiate the GEMM top module with 1x2 array (1 row, 2 columns)
-  gemm_top #(
-      .ARRAY_SIZE(1),
+  // Instantiate the GEMM top module with 2x2 array and single vector unit (area optimized)
+  gemm_top_single_vu #(
+      .ARRAY_SIZE(2),
       .ACT_WIDTH(4),
       .WGT_WIDTH(4),
       .ACC_WIDTH(16),
