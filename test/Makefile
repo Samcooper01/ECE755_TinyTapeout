@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v gemm_pe.sv FloatP4x16.v fp16_adder_truncation.sv fp16_adder_helpers.v FixedP2x4_opt.v
+PROJECT_SOURCES = project.v gemm_top.sv gemm_control_unit.sv gemm_fsm.sv gemm_systolic_array.sv gemm_pe.sv vector_unit.sv FloatP4x16.v FloatP16x4.v FixedP2x4_opt.v fp16_adder_truncation.sv fp16_adder_helpers.v dadda_mul_trunc.sv dadda_reduced.sv fa.sv ha.sv
 
 ifneq ($(GATES),yes)
 

@@ -1,0 +1,13 @@
+{
+  "DESIGN_NAME": "tt_um_example",
+  "VERILOG_FILES": [
+    "dir::project.v",
+    "dir::gemm_pe.sv",
+    "dir::FloatP4x16.v",
+    "dir::fp16_adder_truncation.sv",
+    "dir::fp16_adder_helpers.v",
+    "dir::FixedP2x4_opt.v"
+  ],
+  "CLOCK_PERIOD": 16,
+  "CLOCK_PORT": "clk"
+}

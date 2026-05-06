@@ -3,7 +3,7 @@
 *.vcd
 *.fst
 *.fst.hier
-runs
+#runs
 tt_submission
 src/user_config.json
 src/config_merged.json

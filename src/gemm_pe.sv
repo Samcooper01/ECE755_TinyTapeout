@@ -2,17 +2,8 @@
 // Module: gemm_pe.sv
 // Description: Fully pipelined MAC Processing Element for GEMM Systolic Array.
 //
-//              Pipeline structure (2 stages, fully pipelined):
-//                Stage 1: A_IN/W_IN → AND gate → FP4 Mul → [mul_out_q flop]
-//                Stage 2: mul_out_q → FP16 Add → [ACC flop]
-//                Both stages active every cycle — new multiply starts while
-//                previous result is being accumulated.
-//
-//              PE enable pipeline:
-//                pe_en   = H_EN_IN & V_EN_IN  (combinational, gates mul inputs)
-//                pe_en_q = pe_en delayed 1cy  (gates accumulator update)
-//                pe_en fires at cycle i+j for PE[i][j]
-//                pe_en_q fires at cycle i+j+1 — accumulates mul_out_q ✓
+//              Pipeline structure (1 stage):
+//                1-Stage: A_IN/W_IN → AND gate → FP4 Mul → FP16 Add → [ACC flop]
 //
 //              Enable propagation (single stage — 1 cycle per hop):
 //                H_EN_IN → [EAST flop] → H_EN_OUT
@@ -26,7 +17,6 @@
 //
 //              Gating:
 //                pe_en  gates multiplier inputs  → no switching when inactive
-//                pe_en_q gates accumulator       → no corruption on inactive PEs
 //                H_EN_IN gates A_OUT data        → no forwarding if row inactive
 //                V_EN_IN gates W_OUT data        → no forwarding if col inactive
 //
@@ -85,9 +75,7 @@ module gemm_pe #(
     assign w_gated = {WGT_WIDTH{pe_en}} & w_in;
 
     ///////////////////////////////////////////////////////////////////////////
-    // Stage 1: FP4 Multiplier (behavioral placeholder)
-    // TODO: replace with instantiated FP4 multiplier
-    //   mul_comb = fp4_mul(a_gated, w_gated)
+    // FP4 Multiplier
     ///////////////////////////////////////////////////////////////////////////
     logic [15:0] mult_out;
 
@@ -97,34 +85,15 @@ module gemm_pe #(
         .Out (mult_out)
     );
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Stage 1 → Stage 2 pipeline register
-    //
-    // mul_out_q : registered multiplier output — valid cycle after pe_en
-    // pe_en_q   : pe_en delayed 1 cycle — gates accumulator aligned with data
-    //
-    // No reset on mul_out_q — first valid data overwrites X before use
-    // pe_en_q   no reset — pipeline flushes naturally, FSM ensures no spurious
-    //           accumulation before first ld_bias initializes the accumulator
-    ///////////////////////////////////////////////////////////////////////////
-    logic [ACC_WIDTH-1:0] mul_out_q;
-    logic                 pe_en_q;
-
-    always_ff @(posedge clk) begin
-        mul_out_q <= mult_out;
-        pe_en_q   <= pe_en;
-    end
 
     ///////////////////////////////////////////////////////////////////////////
-    // Stage 2: FP16 Adder (behavioral placeholder)
-    // TODO: replace with instantiated FP16 adder
-    //   add_result = fp16_add(mul_out_q, acc_q)
+    // FP16 Adder
     ///////////////////////////////////////////////////////////////////////////
     logic [ACC_WIDTH-1:0] acc_q;
     logic [ACC_WIDTH-1:0] add_result;
 
     fp16_adder_truncation u_fp16_add (
-        .op_a   (mul_out_q),
+        .op_a   (mult_out),
         .op_b   (acc_q),
         .result (add_result)
     );
@@ -134,12 +103,16 @@ module gemm_pe #(
     //
     // Priority: ld_bias > pe_en_q > hold
     //   ld_bias  : single-cycle direct load — LOAD_FIFO only, before compute
-    //   pe_en_q  : accumulate pipelined result — 1cy after pe_en
+    //   pe_en  : accumulate pipelined result — 1cy after pe_en
     //   hold     : inactive PE never corrupts accumulator
     ///////////////////////////////////////////////////////////////////////////
     always_ff @(posedge clk) begin
-        if      (ld_bias)  acc_q <= bias;
-        else if (pe_en_q)  acc_q <= add_result;
+		if (ld_bias) begin
+			acc_q <= bias;
+		end
+        else if (pe_en) begin
+			acc_q <= add_result;
+		end
     end
 
     assign acc_out = acc_q;
@@ -150,8 +123,8 @@ module gemm_pe #(
     // a_out    : gated by H_EN_IN — no forwarding if row inactive
     ///////////////////////////////////////////////////////////////////////////
     always_ff @(posedge clk) begin
-        h_en_out <= h_en_in;
-        a_out    <= h_en_in ? a_in : '0;
+		h_en_out <= h_en_in;
+		a_out <= h_en_in ? a_in : '0;
     end
 
     ///////////////////////////////////////////////////////////////////////////
@@ -160,8 +133,7 @@ module gemm_pe #(
     // w_out    : gated by V_EN_IN — no forwarding if col inactive
     ///////////////////////////////////////////////////////////////////////////
     always_ff @(posedge clk) begin
-        v_en_out <= v_en_in;
-        w_out    <= v_en_in ? w_in : '0;
+		v_en_out <= v_en_in;
+		w_out <= v_en_in ? w_in : '0;
     end
-
 endmodule
