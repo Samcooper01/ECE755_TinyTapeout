@@ -2,12 +2,26 @@
   "DESIGN_NAME": "tt_um_example",
   "VERILOG_FILES": [
     "dir::project.v",
+    "dir::gemm_top.sv",
+    "dir::gemm_control_unit.sv",
+    "dir::gemm_fsm.sv",
+    "dir::gemm_systolic_array.sv",
     "dir::gemm_pe.sv",
+    "dir::vector_unit.sv",
     "dir::FloatP4x16.v",
+    "dir::FloatP16x4.v",
+    "dir::FixedP2x4_opt.v",
     "dir::fp16_adder_truncation.sv",
     "dir::fp16_adder_helpers.v",
-    "dir::FixedP2x4_opt.v"
+    "dir::dadda_mul_trunc.sv",
+    "dir::dadda_reduced.sv",
+    "dir::fa.sv",
+    "dir::ha.sv"
   ],
-  "CLOCK_PERIOD": 16,
-  "CLOCK_PORT": "clk"
+  "CLOCK_PERIOD": 10000,
+  "CLOCK_PORT": "clk",
+  "SYNTH_STRATEGY": "AREA 3",
+  "SYNTH_SIZING": 1,
+  "SYNTH_MAX_FANOUT": 6,
+  "PL_TARGET_DENSITY_PCT": 75
 }
