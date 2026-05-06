@@ -18,7 +18,7 @@
     "dir::fa.sv",
     "dir::ha.sv"
   ],
-  "CLOCK_PERIOD": 10000,
+  "CLOCK_PERIOD": 20,
   "CLOCK_PORT": "clk",
   "SYNTH_STRATEGY": "AREA 3",
   "SYNTH_SIZING": 1,

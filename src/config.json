@@ -16,8 +16,8 @@
   "PL_TARGET_DENSITY_PCT": 75,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "The value is in nanoseconds, so 20ns == 50MHz. Using 10000ns (100 KHz) for maximum area optimization.",
-  "CLOCK_PERIOD": 10000,
+  "//": "The value is in nanoseconds, so 20ns == 50MHz.",
+  "CLOCK_PERIOD": 20,
 
   "//": "Synthesis optimization for area",
   "SYNTH_STRATEGY": "AREA 3",
