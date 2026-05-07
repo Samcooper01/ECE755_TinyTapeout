@@ -18,12 +18,10 @@ project:
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
-    - "gemm_top_single_vu.sv"
-    - "gemm_control_unit.sv"
-    - "gemm_fsm.sv"
-    - "gemm_systolic_array.sv"
+    - "gemm_top_3x1.sv"
+    - "gemm_systolic_array_3x1.sv"
     - "gemm_pe.sv"
-    - "vector_unit_single.sv"
+    - "vector_unit_3lane.sv"
     - "FloatP4x16.v"
     - "FloatP16x4.v"
     - "FixedP2x4_opt.v"
