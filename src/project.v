@@ -16,10 +16,10 @@ module tt_um_gemm_top (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // Instantiate the 2x2 FP4 GEMM top
+  // Instantiate the 1x3 FP4 GEMM top
   gemm_top #(
-      .ROWS(2),
-      .COLS(2),
+      .ROWS(1),
+      .COLS(3),
       .ACT_WIDTH(4),
       .WGT_WIDTH(4),
       .ACC_WIDTH(16),

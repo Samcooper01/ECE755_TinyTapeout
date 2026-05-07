@@ -1,47 +1,47 @@
-module vector_unit #(
-    parameter int FP16_WIDTH = 16,
-    parameter int FP4_WIDTH  = 4,
-    parameter int LANES      = 4   // one per PE (ROWS*COLS)
-) (
-    input  logic                                    clk,
-    input  logic                                    relu_en,
-    input  logic        [LANES-1:0]                 quant_en,  // one-hot per cycle
-    input  logic        [LANES-1:0][FP16_WIDTH-1:0] col_out,
-    input  logic        [FP16_WIDTH-1:0]            scale,
+///////////////////////////////////////////////////////////////////////////////
+// Module: vector_unit.sv
+// Description: Shared single-lane FP16->FP4 quantizer for the 1xN GEMM core.
+//
+//   Ping-pong FLUSH protocol:
+//     Even FLUSH cycles (capture_en=1): col_out + scale_in valid from host.
+//       VU computes y_comb combinatorially; y_reg captures on clock edge.
+//     Odd  FLUSH cycles (capture_en=0): y_reg holds result for host readback.
+//
+//   No combinational path from input pins to output pins:
+//     scale_in → FloatP16x4 → y_comb → [y_reg FF] → y_out
+//
+// Author: Group5
+///////////////////////////////////////////////////////////////////////////////
 
-    output logic        [LANES-1:0][FP4_WIDTH-1:0]  y_out
+module vector_unit (
+    input  logic        clk,
+    input  logic        rst_n,
+    input  logic        capture_en,     // even FLUSH cycles: compute and latch
+    input  logic        relu_en,
+    input  logic [15:0] col_out,        // FP16 accumulator from selected SA col
+    input  logic [15:0] scale_in,       // full 16-bit FP16 scale from {ui_in, uio_in}
+    output logic  [3:0] y_out           // FP4 E2M1 quantized result
 );
 
-    // Single shared FloatP16x4 — fed by LANES:1 mux (quant_en is one-hot)
-    logic [FP16_WIDTH-1:0] quant_in_mux;
-    logic [FP16_WIDTH-1:0] quant_scale_mux;
-    logic [FP4_WIDTH-1:0]  mult_out;
+    logic [15:0] col_in_muxed;
+    logic [15:0] scale_muxed;
+    logic  [3:0] y_comb;
+    logic  [3:0] y_reg;
 
-    always_comb begin
-        quant_in_mux    = '0;
-        quant_scale_mux = '0;
-        for (int i = 0; i < LANES; i++) begin
-            if (quant_en[i]) begin
-                quant_in_mux    = (relu_en && col_out[i][FP16_WIDTH-1]) ? '0 : col_out[i];
-                quant_scale_mux = (relu_en && col_out[i][FP16_WIDTH-1]) ? '0 : scale;
-            end
-        end
+    assign col_in_muxed = (relu_en && col_out[15]) ? '0 : col_out;
+    assign scale_muxed  = (relu_en && col_out[15]) ? '0 : scale_in;
+
+    FloatP16x4 u_q (
+        .A   (scale_muxed),
+        .B   (col_in_muxed),
+        .Out (y_comb)
+    );
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (capture_en) begin
+            y_reg <= y_comb;
+		end
     end
 
-    FloatP16x4 iFloat (.A(quant_scale_mux), .B(quant_in_mux), .Out(mult_out));
-
-    // Per-lane output registers — each latches mult_out when its quant_en fires
-    logic [LANES-1:0][FP4_WIDTH-1:0] reg_out;
-
-    genvar i;
-    generate
-        for (i = 0; i < LANES; i++) begin : gen_out_reg
-            always_ff @(posedge clk) begin
-                if (quant_en[i])
-                    reg_out[i] <= mult_out;
-            end
-            assign y_out[i] = reg_out[i];
-        end
-    endgenerate
-
+    assign y_out = y_reg;
 endmodule
