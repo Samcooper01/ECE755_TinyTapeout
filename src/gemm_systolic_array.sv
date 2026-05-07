@@ -56,8 +56,8 @@ module gemm_systolic_array #(
     input  logic [ACC_WIDTH-1:0]                bias,
     input  logic [COLS-1:0]                     ld_bias,   // one-hot per column
 
-    // Accumulator outputs: one per column (1D since ROWS=1)
-    output logic [COLS-1:0][ACC_WIDTH-1:0]      sa_out
+    // Accumulator outputs: 2D [col][row] — supports any ROWS
+    output logic [COLS-1:0][ROWS-1:0][ACC_WIDTH-1:0] sa_out
 );
 
     ///////////////////////////////////////////////////////////////////////////
@@ -127,12 +127,13 @@ module gemm_systolic_array #(
     endgenerate
 
     ///////////////////////////////////////////////////////////////////////////
-    // Output: sa_out[j] = acc_mesh[0][j]
-    // 1D — no row index needed with ROWS=1
+    // Output: sa_out[j][i] = acc_mesh[i][j]
     ///////////////////////////////////////////////////////////////////////////
     generate
-        for (j = 0; j < COLS; j++) begin : col_out_gen
-            assign sa_out[j] = acc_mesh[0][j];
+        for (i = 0; i < ROWS; i++) begin : row_out_gen
+            for (j = 0; j < COLS; j++) begin : col_out_gen
+                assign sa_out[j][i] = acc_mesh[i][j];
+            end
         end
     endgenerate
 

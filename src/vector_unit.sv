@@ -1,39 +1,47 @@
 module vector_unit #(
-    parameter int FP16_WIDTH = 16, // FP16 scale factor
-    parameter int FP4_WIDTH = 4,   // FP4 quantization width
-    parameter int LANES = 3        // Number of parallel lanes
+    parameter int FP16_WIDTH = 16,
+    parameter int FP4_WIDTH  = 4,
+    parameter int LANES      = 4   // one per PE (ROWS*COLS)
 ) (
-    input logic clk,
-    input logic relu_en,
-    input logic  [LANES-1:0] quant_en,  // Per-lane quantization enable signals
-    input logic  [LANES-1:0][FP16_WIDTH-1:0] col_out,  // 2 FP16 input data
-    input logic  [FP16_WIDTH-1:0]            scale,    // 1 FP16 data for one cycle, quantize column by column
+    input  logic                                    clk,
+    input  logic                                    relu_en,
+    input  logic        [LANES-1:0]                 quant_en,  // one-hot per cycle
+    input  logic        [LANES-1:0][FP16_WIDTH-1:0] col_out,
+    input  logic        [FP16_WIDTH-1:0]            scale,
 
-    output logic [LANES-1:0][FP4_WIDTH-1:0]  y_out     // 2 FP4 quantized output data
+    output logic        [LANES-1:0][FP4_WIDTH-1:0]  y_out
 );
 
-	logic [LANES-1:0][FP16_WIDTH-1:0] quant_in;    // Muxed input for quantization
-	logic [LANES-1:0][FP16_WIDTH-1:0] quant_scale;  // Muxed scale for quantization
-	logic [LANES-1:0][FP4_WIDTH-1:0]  reg_out;      // Register to hold quantized output after RELU
-	logic [LANES-1:0][FP4_WIDTH-1:0]  mult_out;     // Output of the FP16 multiplication before quantization
+    // Single shared FloatP16x4 — fed by LANES:1 mux (quant_en is one-hot)
+    logic [FP16_WIDTH-1:0] quant_in_mux;
+    logic [FP16_WIDTH-1:0] quant_scale_mux;
+    logic [FP4_WIDTH-1:0]  mult_out;
 
-	genvar i;
-	generate 
-		for (i=0; i<LANES; i=i+1) begin : gen_scale_data_reg
+    always_comb begin
+        quant_in_mux    = '0;
+        quant_scale_mux = '0;
+        for (int i = 0; i < LANES; i++) begin
+            if (quant_en[i]) begin
+                quant_in_mux    = (relu_en && col_out[i][FP16_WIDTH-1]) ? '0 : col_out[i];
+                quant_scale_mux = (relu_en && col_out[i][FP16_WIDTH-1]) ? '0 : scale;
+            end
+        end
+    end
 
-		   // Mux logic: If RELU is enabled and data is negative, or if quantization is disabled, set quantization input and scale to 0; otherwise, use the original data and scale
-		   assign quant_in[i]      = ((relu_en && col_out[i][FP16_WIDTH - 1]) || (!quant_en[i])) ? '0 : col_out[i]; 
-		   assign quant_scale[i]   = ((relu_en && col_out[i][FP16_WIDTH - 1]) || (!quant_en[i])) ? '0 : scale;
+    FloatP16x4 iFloat (.A(quant_scale_mux), .B(quant_in_mux), .Out(mult_out));
 
-		   FloatP16x4 iFloat (.A(quant_scale[i]), .B(quant_in[i]), .Out(mult_out[i])); // FP16 multiplier instance for quantization scaling
+    // Per-lane output registers — each latches mult_out when its quant_en fires
+    logic [LANES-1:0][FP4_WIDTH-1:0] reg_out;
 
-		   // RELU clamping & Quantization logic
-		   always_ff @(posedge clk) begin
-			 if (quant_en[i])
-					reg_out[i] <= mult_out[i]; // take sign bit, MSB of mantissa, and 2 MSBs of exponent for FP4 E2M1
-			end
-		
-			assign y_out[i] = reg_out[i]; // For debugging: output the quantized value of each lane directly to data_out bits
-		end
-	endgenerate
+    genvar i;
+    generate
+        for (i = 0; i < LANES; i++) begin : gen_out_reg
+            always_ff @(posedge clk) begin
+                if (quant_en[i])
+                    reg_out[i] <= mult_out;
+            end
+            assign y_out[i] = reg_out[i];
+        end
+    endgenerate
+
 endmodule
