@@ -38,9 +38,8 @@ module vector_unit (
     );
 
     always_ff @(posedge clk, negedge rst_n) begin
-        if (capture_en) begin
-            y_reg <= y_comb;
-		end
+        if (!rst_n)          y_reg <= '0;
+        else if (capture_en) y_reg <= y_comb;
     end
 
     assign y_out = y_reg;
