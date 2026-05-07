@@ -11,17 +11,19 @@ project:
   tiles: "1x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_example"
+  top_module:  "tt_um_gemm_top"
 
   # List your project's source files here.
   # Source files must be in ./src and you must list each source file separately, one per line.
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
-    - "gemm_top_3x1.sv"
-    - "gemm_systolic_array_3x1.sv"
+    - "gemm_top.sv"
+    - "gemm_systolic_array.sv"
     - "gemm_pe.sv"
-    - "vector_unit_3lane.sv"
+    - "vector_unit.sv"
+    - "gemm_control_unit.sv"
+    - "gemm_fsm.sv"
     - "FloatP4x16.v"
     - "FloatP16x4.v"
     - "FixedP2x4_opt.v"
