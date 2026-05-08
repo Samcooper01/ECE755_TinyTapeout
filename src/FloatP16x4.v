@@ -38,7 +38,7 @@ wire signed [INPUT_EXPONENT_BITS+1:0] effective_exp_a, effective_exp_b; // 7-bit
 wire [INPUT_MANTISSA_BITS:0] effective_mantissa_a, effective_mantissa_b; //MSB is norm LSB is mantissa
 //Effective Output Values
 wire signed [INPUT_EXPONENT_BITS+1:0] effective_exp_out;  // 7-bit signed
-wire [7:0] effective_mantissa_out; // top 8 bits of 22-bit result [21:14]
+wire [7:0] effective_mantissa_out; // 22-bit result
 //Stored Output Values
 wire stored_sign_out;
 wire signed [INPUT_EXPONENT_BITS+1:0] stored_exponent_out; // 7-bit signed
