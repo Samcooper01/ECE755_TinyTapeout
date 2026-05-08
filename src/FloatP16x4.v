@@ -38,7 +38,7 @@ wire signed [INPUT_EXPONENT_BITS+1:0] effective_exp_a, effective_exp_b; // 7-bit
 wire [INPUT_MANTISSA_BITS:0] effective_mantissa_a, effective_mantissa_b; //MSB is norm LSB is mantissa
 //Effective Output Values
 wire signed [INPUT_EXPONENT_BITS+1:0] effective_exp_out;  // 7-bit signed
-wire [4:0] effective_mantissa_out; // top 5 bits of 22-bit result [21:17]
+wire [7:0] effective_mantissa_out; // top 8 bits of 22-bit result [21:14]
 //Stored Output Values
 wire stored_sign_out;
 wire signed [INPUT_EXPONENT_BITS+1:0] stored_exponent_out; // 7-bit signed
@@ -81,8 +81,8 @@ dadda_mul_trunc iFiMult(.x(effective_mantissa_a), .y(effective_mantissa_b), .p(e
 assign stored_sign_out = stored_sign_a ^ stored_sign_b;
 
 // For 11x11 multiplication: check bits 21 and 20 for normalization
-assign shift_factor =   ((~effective_mantissa_out[4] & ~effective_mantissa_out[3] & effective_mantissa_out[2]) ? 7'sb1111111 :
-                        (effective_mantissa_out[4]) ? 7'sb0000001 : 7'sb0000000);
+assign shift_factor =   ((~effective_mantissa_out[7] & ~effective_mantissa_out[6] & effective_mantissa_out[5]) ? 7'sb1111111 :
+                        (effective_mantissa_out[7]) ? 7'sb0000001 : 7'sb0000000);
 
 
 assign stored_exponent_out = effective_exp_out + shift_factor;
@@ -96,9 +96,9 @@ assign fp4_mant_final = ($signed(stored_exponent_out) <  0) ? 1'b0 :  // underfl
                         ($signed(stored_exponent_out) >= 4) ? 1'b1 :  // saturate  → 6.0
                          stored_mantissa_out;
 
-assign stored_mantissa_out = ((~effective_mantissa_out[4] & ~effective_mantissa_out[3] & effective_mantissa_out[2]) ? 1'b1 :
-                            ((~effective_mantissa_out[4] & effective_mantissa_out[3] & effective_mantissa_out[2]) ? 1'b1 :
-                             (effective_mantissa_out[4:3] == 2'b11) ? 1'b1 : 1'b0));
+assign stored_mantissa_out = ((~effective_mantissa_out[7] & ~effective_mantissa_out[6] & effective_mantissa_out[5]) ? 1'b1 :
+                            ((~effective_mantissa_out[7] & effective_mantissa_out[6] & effective_mantissa_out[5]) ? 1'b1 :
+                             (effective_mantissa_out[7:6] == 2'b11) ? 1'b1 : 1'b0));
 
 //Assign Output
 assign Out = (is_zero) ? 4'b0000 : {stored_sign_out, fp4_exp, fp4_mant_final};
