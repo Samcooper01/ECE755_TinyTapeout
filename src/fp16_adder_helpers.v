@@ -1,5 +1,3 @@
-
-(* keep *)
 module ks_sub14 (
     input  wire [13:0] a,
     input  wire [13:0] b,
@@ -44,7 +42,6 @@ module ks_sub14 (
 
 endmodule
 
-(* keep *)
 module ks_addsub15 (
     input  wire [14:0] a,
     input  wire [14:0] b,
@@ -94,8 +91,6 @@ module ks_addsub15 (
 
 endmodule
 
-
-(* keep = 1 *)
 module lod_tree_14 (
     input  wire [13:0] din,
     output wire [3:0]  lzc,
@@ -107,22 +102,14 @@ module lod_tree_14 (
     wire [7:0] v1;
     wire [7:0] p1;
 
-    assign v1[7] = x[15] | x[14];   
-    assign p1[7] = ~x[15];
-    assign v1[6] = x[13] | x[12];   
-    assign p1[6] = ~x[13];
-    assign v1[5] = x[11] | x[10];
-    assign p1[5] = ~x[11];
-    assign v1[4] = x[9]  | x[8];    
-    assign p1[4] = ~x[9];
-    assign v1[3] = x[7]  | x[6];    
-    assign p1[3] = ~x[7];
-    assign v1[2] = x[5]  | x[4];    
-    assign p1[2] = ~x[5];
-    assign v1[1] = x[3]  | x[2];    
-    assign p1[1] = ~x[3];
-    assign v1[0] = x[1]  | x[0];    
-    assign p1[0] = ~x[1];
+    assign v1[7] = x[15] | x[14];   assign p1[7] = ~x[15];
+    assign v1[6] = x[13] | x[12];   assign p1[6] = ~x[13];
+    assign v1[5] = x[11] | x[10];   assign p1[5] = ~x[11];
+    assign v1[4] = x[9]  | x[8];    assign p1[4] = ~x[9];
+    assign v1[3] = x[7]  | x[6];    assign p1[3] = ~x[7];
+    assign v1[2] = x[5]  | x[4];    assign p1[2] = ~x[5];
+    assign v1[1] = x[3]  | x[2];    assign p1[1] = ~x[3];
+    assign v1[0] = x[1]  | x[0];    assign p1[0] = ~x[1];
 
     wire [3:0] v2;
     wire [1:0] p2_3, p2_2, p2_1, p2_0;
@@ -159,7 +146,7 @@ module lod_tree_14 (
     wire       v4;
     wire [3:0] p4;
 
-    assign v4   = v3[1] | v3[0];
+    assign v4    = v3[1] | v3[0];
     assign p4[3] = ~v3[1];
     assign p4[2] = v3[1] ? p3_1[2] : p3_0[2];
     assign p4[1] = v3[1] ? p3_1[1] : p3_0[1];
@@ -169,48 +156,7 @@ module lod_tree_14 (
     assign lzc = v4 ? p4 : 4'd14;
 
 endmodule
-// module lod_tree_14 (
-//     input  wire [13:0] din,
-//     output reg  [3:0]  lzc,
-//     output wire        all_zero
-// );
 
-//     assign all_zero = (din == 14'd0);
-
-//     always @(*) begin
-//         casez (din)
-//             14'b1?????????????: lzc = 4'd0;
-//             14'b01????????????: lzc = 4'd1;
-//             14'b001???????????: lzc = 4'd2;
-//             14'b0001??????????: lzc = 4'd3;
-//             14'b00001?????????: lzc = 4'd4;
-//             14'b000001????????: lzc = 4'd5;
-//             14'b0000001???????: lzc = 4'd6;
-//             14'b00000001??????: lzc = 4'd7;
-//             14'b000000001?????: lzc = 4'd8;
-//             14'b0000000001????: lzc = 4'd9;
-//             14'b00000000001???: lzc = 4'd10;
-//             14'b000000000001??: lzc = 4'd11;
-//             14'b0000000000001?: lzc = 4'd12;
-//             14'b00000000000001: lzc = 4'd13;
-//             default:            lzc = 4'd14;
-//         endcase
-//     end
-
-// endmodule
-
-// module dual_round_11 (
-//     input  wire [10:0] sig,
-//     input  wire        do_round,
-//     output wire [11:0] rounded
-// );
-
-//     assign rounded = {1'b0, sig} + {11'd0, do_round};
-
-// endmodule
-
-
-(* keep = 1 *)
 module dual_round_11 (
     input  wire [10:0] sig,
     input  wire        do_round,
